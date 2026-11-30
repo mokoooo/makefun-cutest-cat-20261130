@@ -2482,6 +2482,9 @@ def main() -> int:
     if data[:3] != b"\xff\xd8\xff":
         print("embedded image is not a JPEG", file=sys.stderr)
         return 1
+    if data[-2:] != b"\xff\xd9":
+        print("embedded image is truncated (no JPEG end marker)", file=sys.stderr)
+        return 1
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     entry_path = out_dir / "entry.png"
