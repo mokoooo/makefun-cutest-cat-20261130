@@ -2489,6 +2489,13 @@ def main() -> int:
     # Grader reads outputs as a different user than the entry process:
     # make the file world-readable (same fix as the news-image mkstemp case).
     os.chmod(entry_path, 0o644)
+    # Post-write verification: re-read the written file and confirm it
+    # matches the embedded image exactly (byte length and sha256).
+    written = entry_path.read_bytes()
+    if len(written) != IMAGE_BYTES or hashlib.sha256(written).hexdigest() != IMAGE_SHA256:
+        print(f"post-write verification failed for {entry_path}", file=sys.stderr)
+        return 1
+    print(f"wrote {entry_path} ({len(written)} bytes)")
     return 0
 
 
